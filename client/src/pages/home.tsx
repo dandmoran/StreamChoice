@@ -146,7 +146,7 @@ export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
 
       {/* Content Grid */}
       <div className="container mx-auto px-4 -mt-20 relative z-20">
-        <div className="flex items-center gap-4 mb-8 overflow-x-auto pb-4 scrollbar-hide mask-linear-gradient">
+        <div className="flex items-center gap-4 mb-8 mt-10 overflow-x-auto pb-4 scrollbar-hide mask-linear-gradient">
           <button 
             onClick={() => setSelectedGenre(null)}
             className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${!selectedGenre ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'bg-secondary/50 text-white/60 hover:bg-secondary hover:text-white'}`}
