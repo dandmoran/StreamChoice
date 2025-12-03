@@ -6,80 +6,36 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Watchlist from "@/pages/watchlist";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { watchlistApi } from "@/lib/api";
-import { toast } from "sonner";
+import { useState } from "react";
 
-function AppContent() {
-  // Fetch watchlist from backend
-  const { data: watchlistItems = [], refetch } = useQuery({
-    queryKey: ["watchlist"],
-    queryFn: watchlistApi.getAll,
-  });
-
-  // Extract just the content IDs for easy checking
-  const watchlist = watchlistItems.map(item => item.contentId);
-
-  // Add to watchlist mutation
-  const addMutation = useMutation({
-    mutationFn: watchlistApi.add,
-    onSuccess: () => {
-      refetch();
-      toast.success("Added to watchlist");
-    },
-    onError: (error: Error) => {
-      if (error.message.includes("already")) {
-        toast.info("Already in watchlist");
-      } else {
-        toast.error("Failed to add to watchlist");
-      }
-    },
-  });
-
-  // Remove from watchlist mutation
-  const removeMutation = useMutation({
-    mutationFn: watchlistApi.remove,
-    onSuccess: () => {
-      refetch();
-      toast.success("Removed from watchlist");
-    },
-    onError: () => {
-      toast.error("Failed to remove from watchlist");
-    },
-  });
+function App() {
+  // Lifted state for the prototype
+  const [watchlist, setWatchlist] = useState<string[]>([]);
 
   const toggleWatchlist = (id: string) => {
-    if (watchlist.includes(id)) {
-      removeMutation.mutate(id);
-    } else {
-      addMutation.mutate(id);
-    }
+    setWatchlist(prev => 
+      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    );
   };
 
   const removeFromWatchlist = (id: string) => {
-    removeMutation.mutate(id);
+    setWatchlist(prev => prev.filter(item => item !== id));
   };
 
   return (
-    <TooltipProvider>
-      <Toaster />
-      <Switch>
-        <Route path="/">
-          <Home watchlist={watchlist} toggleWatchlist={toggleWatchlist} />
-        </Route>
-        <Route path="/watchlist">
-          <Watchlist watchlist={watchlist} removeFromWatchlist={removeFromWatchlist} />
-        </Route>
-        <Route component={NotFound} />
-      </Switch>
-    </TooltipProvider>
-  );
-}
-
-function App() {
-  return (
     <QueryClientProvider client={queryClient}>
-      <AppContent />
+      <TooltipProvider>
+        <Toaster />
+        <Switch>
+          <Route path="/">
+            <Home watchlist={watchlist} toggleWatchlist={toggleWatchlist} />
+          </Route>
+          <Route path="/watchlist">
+            <Watchlist watchlist={watchlist} removeFromWatchlist={removeFromWatchlist} />
+          </Route>
+          <Route component={NotFound} />
+        </Switch>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }
