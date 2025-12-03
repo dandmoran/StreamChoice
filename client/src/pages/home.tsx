@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Navbar } from "@/components/navbar";
 import { MovieCard } from "@/components/movie-card";
+import { MovieDetail } from "@/components/movie-detail";
 import { mockContent, Content } from "@/lib/mockData";
 import { Search, Filter } from "lucide-react";
 import bgImage from "@assets/generated_images/dark_cinematic_abstract_background_with_glowing_particles.png";
+import { useColumnCount } from "@/hooks/use-column-count";
+import { AnimatePresence } from "framer-motion";
 
 // Simple local storage persistence hook could be added here, 
 // but we'll just use state lifting in App for now.
@@ -17,6 +20,8 @@ interface HomeProps {
 export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
   const [search, setSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const columns = useColumnCount();
 
   const allGenres = Array.from(new Set(mockContent.flatMap(c => c.genre)));
 
@@ -27,6 +32,70 @@ export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
       return matchesSearch && matchesGenre;
     });
   }, [search, selectedGenre]);
+
+  // Close expanded view if filters change
+  useEffect(() => {
+    setExpandedId(null);
+  }, [search, selectedGenre]);
+
+  const handleCardClick = (id: string) => {
+    setExpandedId(prev => prev === id ? null : id);
+    // Optional: scroll to detail after a short delay to allow animation to start
+  };
+
+  // Render logic with detail row insertion
+  const renderGrid = () => {
+    const items = [];
+    
+    for (let i = 0; i < filteredContent.length; i++) {
+      const content = filteredContent[i];
+      items.push(
+        <div key={content.id} onClick={() => handleCardClick(content.id)}>
+           <MovieCard 
+            content={content} 
+            isInWatchlist={watchlist.includes(content.id)}
+            onToggleWatchlist={(c) => {
+              // Stop propagation is handled in the card for the button, but clicking the card itself expands
+              toggleWatchlist(c.id);
+            }}
+          />
+        </div>
+      );
+
+      // Check if we need to insert the expanded detail view
+      if (expandedId) {
+        // Find index of expanded item in filtered list
+        const expandedIndex = filteredContent.findIndex(c => c.id === expandedId);
+        
+        // Calculate row end index
+        const currentRow = Math.floor(expandedIndex / columns);
+        const itemsInRow = Math.min(columns, filteredContent.length - (currentRow * columns));
+        const lastIndexInRow = (currentRow * columns) + itemsInRow - 1;
+
+        // If this is the last item in the row OR the last item in the list
+        if (i === lastIndexInRow || i === filteredContent.length - 1) {
+            // Check if the expanded item is actually in this row (or previous rows if we are at the end)
+            // Wait, simpler logic:
+            // If i is the end of the row containing the expanded item
+            if (i === lastIndexInRow && expandedIndex >= currentRow * columns && expandedIndex <= lastIndexInRow) {
+               const expandedContent = filteredContent.find(c => c.id === expandedId);
+               if (expandedContent) {
+                 items.push(
+                   <MovieDetail 
+                     key={`detail-${expandedId}`} 
+                     content={expandedContent} 
+                     onClose={() => setExpandedId(null)}
+                     isInWatchlist={watchlist.includes(expandedId)}
+                     onToggleWatchlist={(c) => toggleWatchlist(c.id)}
+                   />
+                 );
+               }
+            }
+        }
+      }
+    }
+    return items;
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
@@ -96,14 +165,9 @@ export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {filteredContent.map(content => (
-            <MovieCard 
-              key={content.id} 
-              content={content} 
-              isInWatchlist={watchlist.includes(content.id)}
-              onToggleWatchlist={(c) => toggleWatchlist(c.id)}
-            />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {renderGrid()}
+          </AnimatePresence>
         </div>
         
         {filteredContent.length === 0 && (
