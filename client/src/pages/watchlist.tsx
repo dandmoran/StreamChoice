@@ -73,10 +73,8 @@ export default function Watchlist({ watchlist, removeFromWatchlist }: WatchlistP
               <div className="py-20 text-center border border-dashed border-white/10 rounded-2xl bg-white/5">
                 <h3 className="text-xl font-display font-semibold mb-2">Your list is empty</h3>
                 <p className="text-muted-foreground mb-6">Start adding movies and shows to generate your optimization report.</p>
-                <Link href="/">
-                  <a className="px-6 py-3 rounded-full bg-primary text-white font-medium hover:bg-primary/90 transition-colors">
-                    Browse Content
-                  </a>
+                <Link href="/" className="px-6 py-3 rounded-full bg-primary text-white font-medium hover:bg-primary/90 transition-colors">
+                  Browse Content
                 </Link>
               </div>
             ) : (
