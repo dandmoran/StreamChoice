@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Watchlist from "@/pages/watchlist";
+import GenrePage from "@/pages/genre";
 import { useState } from "react";
 
 function App() {
@@ -32,6 +33,9 @@ function App() {
           </Route>
           <Route path="/watchlist">
             <Watchlist watchlist={watchlist} removeFromWatchlist={removeFromWatchlist} />
+          </Route>
+          <Route path="/genre/:name">
+            <GenrePage watchlist={watchlist} toggleWatchlist={toggleWatchlist} />
           </Route>
           <Route component={NotFound} />
         </Switch>

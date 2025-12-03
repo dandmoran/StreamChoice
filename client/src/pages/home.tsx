@@ -132,73 +132,56 @@ export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
             Stop paying for services you don't use. Select your favorite shows, and we'll calculate the perfect subscription bundle for you.
           </p>
 
-          <div className="relative max-w-xl mx-auto mt-8">
-            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-              <Search className="size-5 text-white/40" />
+          <div className="relative max-w-xl mx-auto mt-8 space-y-4">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                <Search className="size-5 text-white/40" />
+              </div>
+              <input 
+                type="text" 
+                placeholder="Search for movies, shows..." 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-14 pl-12 pr-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
             </div>
-            <input 
-              type="text" 
-              placeholder="Search for movies, shows..." 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-14 pl-12 pr-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
+
+            {/* Type Filters - Moved here */}
+            <div className="flex justify-center gap-4">
+              <label className="flex items-center gap-2 cursor-pointer group px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all">
+                <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${showMovies ? 'bg-primary border-primary' : 'border-white/30 group-hover:border-white/50'}`}>
+                  {showMovies && <Check className="size-3.5 text-white" />}
+                </div>
+                <input 
+                  type="checkbox" 
+                  className="hidden" 
+                  checked={showMovies} 
+                  onChange={(e) => setShowMovies(e.target.checked)} 
+                />
+                <span className={`text-sm font-medium transition-colors ${showMovies ? 'text-white' : 'text-white/60'}`}>Movies</span>
+              </label>
+              
+              <label className="flex items-center gap-2 cursor-pointer group px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all">
+                <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${showShows ? 'bg-primary border-primary' : 'border-white/30 group-hover:border-white/50'}`}>
+                  {showShows && <Check className="size-3.5 text-white" />}
+                </div>
+                <input 
+                  type="checkbox" 
+                  className="hidden" 
+                  checked={showShows} 
+                  onChange={(e) => setShowShows(e.target.checked)} 
+                />
+                <span className={`text-sm font-medium transition-colors ${showShows ? 'text-white' : 'text-white/60'}`}>TV Shows</span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Content Grid */}
-      <div className="container mx-auto px-4 -mt-20 relative z-20">
-        <div className="flex flex-col md:flex-row md:items-center gap-6 mb-8 mt-10">
-          {/* Type Filters */}
-          <div className="flex items-center gap-4 shrink-0 bg-white/5 border border-white/10 rounded-full px-4 py-2 backdrop-blur-md">
-            <label className="flex items-center gap-2 cursor-pointer group">
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${showMovies ? 'bg-primary border-primary' : 'border-white/30 group-hover:border-white/50'}`}>
-                {showMovies && <Check className="size-3.5 text-white" />}
-              </div>
-              <input 
-                type="checkbox" 
-                className="hidden" 
-                checked={showMovies} 
-                onChange={(e) => setShowMovies(e.target.checked)} 
-              />
-              <span className={`text-sm font-medium transition-colors ${showMovies ? 'text-white' : 'text-white/60'}`}>Movies</span>
-            </label>
-            <div className="w-px h-4 bg-white/10" />
-            <label className="flex items-center gap-2 cursor-pointer group">
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${showShows ? 'bg-primary border-primary' : 'border-white/30 group-hover:border-white/50'}`}>
-                {showShows && <Check className="size-3.5 text-white" />}
-              </div>
-              <input 
-                type="checkbox" 
-                className="hidden" 
-                checked={showShows} 
-                onChange={(e) => setShowShows(e.target.checked)} 
-              />
-              <span className={`text-sm font-medium transition-colors ${showShows ? 'text-white' : 'text-white/60'}`}>TV Shows</span>
-            </label>
-          </div>
-
-          {/* Genre Filters */}
-          <div className="flex items-center gap-4 overflow-x-auto pb-4 md:pb-4 scrollbar-visible mask-linear-gradient flex-1 min-w-0 w-full md:w-auto">
-            <button 
-              onClick={() => setSelectedGenre(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${!selectedGenre ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'bg-secondary/50 text-white/60 hover:bg-secondary hover:text-white'}`}
-          >
-            All Genres
-          </button>
-          {allGenres.map(genre => (
-            <button 
-              key={genre}
-              onClick={() => setSelectedGenre(genre)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${selectedGenre === genre ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'bg-secondary/50 text-white/60 hover:bg-secondary hover:text-white'}`}
-            >
-              {genre}
-            </button>
-          ))}
-        </div>
-        </div>
-
+      <div className="container mx-auto px-4 -mt-10 relative z-20">
+        {/* Genre Filters Removed as requested */}
+        
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           <AnimatePresence mode="popLayout">
             {renderGrid()}
