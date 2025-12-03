@@ -1,0 +1,117 @@
+import { useState, useMemo } from "react";
+import { Navbar } from "@/components/navbar";
+import { MovieCard } from "@/components/movie-card";
+import { mockContent, Content } from "@/lib/mockData";
+import { Search, Filter } from "lucide-react";
+import bgImage from "@assets/generated_images/dark_cinematic_abstract_background_with_glowing_particles.png";
+
+// Simple local storage persistence hook could be added here, 
+// but we'll just use state lifting in App for now.
+// For this mockup, I'll assume props are passed or I'll just manage local state for demo.
+
+interface HomeProps {
+  watchlist: string[];
+  toggleWatchlist: (id: string) => void;
+}
+
+export default function Home({ watchlist, toggleWatchlist }: HomeProps) {
+  const [search, setSearch] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+
+  const allGenres = Array.from(new Set(mockContent.flatMap(c => c.genre)));
+
+  const filteredContent = useMemo(() => {
+    return mockContent.filter(c => {
+      const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase());
+      const matchesGenre = selectedGenre ? c.genre.includes(selectedGenre) : true;
+      return matchesSearch && matchesGenre;
+    });
+  }, [search, selectedGenre]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground pb-20">
+      <Navbar />
+
+      {/* Hero Section */}
+      <div className="relative h-[60vh] w-full overflow-hidden flex items-center justify-center">
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={bgImage} 
+            alt="Background" 
+            className="w-full h-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/60 to-background" />
+        </div>
+        
+        <div className="relative z-10 container mx-auto px-4 text-center space-y-6 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            <span className="text-xs font-medium text-white/80 uppercase tracking-wider">Smart Streaming Optimizer</span>
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl font-display font-extrabold tracking-tight text-white drop-shadow-2xl">
+            Stream <span className="text-primary">Smarter.</span>
+          </h1>
+          
+          <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
+            Stop paying for services you don't use. Select your favorite shows, and we'll calculate the perfect subscription bundle for you.
+          </p>
+
+          <div className="relative max-w-xl mx-auto mt-8">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+              <Search className="size-5 text-white/40" />
+            </div>
+            <input 
+              type="text" 
+              placeholder="Search for movies, shows..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-14 pl-12 pr-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Content Grid */}
+      <div className="container mx-auto px-4 -mt-20 relative z-20">
+        <div className="flex items-center gap-4 mb-8 overflow-x-auto pb-4 scrollbar-hide mask-linear-gradient">
+          <button 
+            onClick={() => setSelectedGenre(null)}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${!selectedGenre ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'bg-secondary/50 text-white/60 hover:bg-secondary hover:text-white'}`}
+          >
+            All Genres
+          </button>
+          {allGenres.map(genre => (
+            <button 
+              key={genre}
+              onClick={() => setSelectedGenre(genre)}
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${selectedGenre === genre ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'bg-secondary/50 text-white/60 hover:bg-secondary hover:text-white'}`}
+            >
+              {genre}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {filteredContent.map(content => (
+            <MovieCard 
+              key={content.id} 
+              content={content} 
+              isInWatchlist={watchlist.includes(content.id)}
+              onToggleWatchlist={(c) => toggleWatchlist(c.id)}
+            />
+          ))}
+        </div>
+        
+        {filteredContent.length === 0 && (
+          <div className="text-center py-20 text-white/40">
+            <p>No content found matching your criteria.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
