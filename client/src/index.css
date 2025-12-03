@@ -76,8 +76,19 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
   }
-  .mask-linear-gradient {
-    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  .scrollbar-visible::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+  .scrollbar-visible::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-visible::-webkit-scrollbar-thumb {
+    background: hsla(0, 0%, 100%, 0.2);
+    border-radius: 3px;
+  }
+  .scrollbar-visible::-webkit-scrollbar-thumb:hover {
+    background: hsla(0, 0%, 100%, 0.4);
   }
 }
 
